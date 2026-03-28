@@ -1,0 +1,108 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+type FiliereOpt = { _id: string; nom: string; code: string };
+
+export function CommunicationCreateForm({
+  filieres,
+  allowedFiliereIds,
+  isAdmin,
+}: {
+  filieres: FiliereOpt[];
+  allowedFiliereIds: string[] | null;
+  isAdmin: boolean;
+}) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const options =
+    allowedFiliereIds === null
+      ? filieres
+      : filieres.filter((f) => allowedFiliereIds.includes(f._id));
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    const fd = new FormData(e.currentTarget);
+    const filiereRaw = String(fd.get("filiereId") ?? "").trim();
+    const body = {
+      titre: String(fd.get("titre") ?? "").trim(),
+      description: String(fd.get("description") ?? "").trim(),
+      type: "communication" as const,
+      filiereId: filiereRaw.length ? filiereRaw : null,
+    };
+    const res = await fetch("/api/publications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    setLoading(false);
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      setError(j.error ?? "Impossible d’enregistrer.");
+      return;
+    }
+    e.currentTarget.reset();
+    router.refresh();
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">Nouvelle communication</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={onSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="titre">Titre</Label>
+            <Input id="titre" name="titre" required placeholder="Objet de l’annonce" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="description">Contenu</Label>
+            <textarea
+              id="description"
+              name="description"
+              rows={4}
+              className="flex w-full rounded-xl border border-input bg-background px-4 py-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              placeholder="Texte visible sur le site public…"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="filiereId">Filière</Label>
+            <select
+              id="filiereId"
+              name="filiereId"
+              required={!isAdmin}
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {isAdmin ? <option value="">Communication générale (toutes filières)</option> : null}
+              {!isAdmin ? <option value="">— Choisir —</option> : null}
+              {options.map((f) => (
+                <option key={f._id} value={f._id}>
+                  {f.nom} ({f.code})
+                </option>
+              ))}
+            </select>
+            {isAdmin ? (
+              <p className="text-xs text-muted-foreground">
+                Laissez « générale » pour une annonce sans filière ciblée.
+              </p>
+            ) : null}
+          </div>
+          {error ? <p className="text-sm text-red-600">{error}</p> : null}
+          <Button type="submit" disabled={loading}>
+            {loading ? "Publication…" : "Publier"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

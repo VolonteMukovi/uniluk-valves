@@ -1,0 +1,107 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+type FiliereOpt = { _id: string; nom: string; code: string };
+
+export function HoraireCreateForm({
+  filieres,
+  allowedFiliereIds,
+}: {
+  filieres: FiliereOpt[];
+  allowedFiliereIds: string[] | null;
+}) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const options =
+    allowedFiliereIds === null
+      ? filieres
+      : filieres.filter((f) => allowedFiliereIds.includes(f._id));
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    const fd = new FormData(e.currentTarget);
+    const body = {
+      filiereId: String(fd.get("filiereId") ?? ""),
+      fichier: String(fd.get("fichier") ?? "").trim(),
+      dateDebut: String(fd.get("dateDebut") ?? ""),
+      dateFin: String(fd.get("dateFin") ?? ""),
+    };
+    const res = await fetch("/api/horaires", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    setLoading(false);
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      setError(j.error ?? "Impossible d’enregistrer.");
+      return;
+    }
+    e.currentTarget.reset();
+    router.refresh();
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">Nouvel horaire</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="filiereId">Filière</Label>
+            <select
+              id="filiereId"
+              name="filiereId"
+              required
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">— Choisir —</option>
+              {options.map((f) => (
+                <option key={f._id} value={f._id}>
+                  {f.nom} ({f.code})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="fichier">URL du fichier (PDF ou image)</Label>
+            <Input
+              id="fichier"
+              name="fichier"
+              type="url"
+              required
+              placeholder="https://…"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="dateDebut">Date début</Label>
+            <Input id="dateDebut" name="dateDebut" type="date" required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="dateFin">Date fin</Label>
+            <Input id="dateFin" name="dateFin" type="date" required />
+          </div>
+          {error ? (
+            <p className="text-sm text-red-600 sm:col-span-2">{error}</p>
+          ) : null}
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={loading}>
+              {loading ? "Enregistrement…" : "Publier l’horaire"}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

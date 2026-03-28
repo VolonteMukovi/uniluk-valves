@@ -12,7 +12,7 @@ const HERO_IMAGE =
 export default function HomePage() {
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50 to-slate-50 pb-28 pt-10 sm:pt-14 lg:pb-36">
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50 to-slate-50 pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pb-24">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div className="animate-fade-in space-y-6">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
@@ -51,15 +51,15 @@ export default function HomePage() {
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
               />
+              <div
+                className="absolute bottom-4 left-4 hidden size-24 rounded-full bg-primary/85 ring-4 ring-white/90 lg:block"
+                aria-hidden
+              />
             </div>
-            <div
-              className="absolute -bottom-6 -left-6 hidden size-28 rounded-full bg-primary/90 blur-0 lg:block"
-              aria-hidden
-            />
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto -mt-16 flex max-w-6xl flex-col gap-4 px-4 sm:-mt-20 sm:px-6 md:flex-row md:items-stretch">
+        <div className="relative z-10 mx-auto mt-12 flex max-w-6xl flex-col gap-4 px-4 sm:mt-14 sm:px-6 md:mt-16 md:flex-row md:items-stretch lg:mt-20">
           <Card className="flex-1 border-0 shadow-md transition-transform hover:-translate-y-0.5">
             <CardContent className="flex items-start gap-4 p-6">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">

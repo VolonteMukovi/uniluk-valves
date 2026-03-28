@@ -4,21 +4,27 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FileUploadControl } from "@/components/dashboard/file-upload-control";
 
 type FiliereOpt = { _id: string; nom: string; code: string };
+type CatOpt = { id: string; nom: string };
 
 export function PublicationCreateForm({
   filieres,
+  categories,
   allowedFiliereIds,
 }: {
   filieres: FiliereOpt[];
+  categories: CatOpt[];
   allowedFiliereIds: string[] | null;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cover, setCover] = useState("");
 
   const options =
     allowedFiliereIds === null
@@ -30,14 +36,16 @@ export function PublicationCreateForm({
     setLoading(true);
     setError(null);
     const fd = new FormData(e.currentTarget);
-    const imageUrl = String(fd.get("image") ?? "").trim();
     const filiereRaw = String(fd.get("filiereId") ?? "").trim();
+    const catRaw = String(fd.get("categorieId") ?? "").trim();
+    const img = cover.trim();
     const body = {
       titre: String(fd.get("titre") ?? "").trim(),
       description: String(fd.get("description") ?? "").trim(),
       type: "scientifique" as const,
       filiereId: filiereRaw.length ? filiereRaw : null,
-      images: imageUrl ? [imageUrl] : [],
+      categorieId: catRaw.length ? catRaw : null,
+      images: img ? [img] : [],
     };
     const res = await fetch("/api/publications", {
       method: "POST",
@@ -51,6 +59,7 @@ export function PublicationCreateForm({
       return;
     }
     e.currentTarget.reset();
+    setCover("");
     router.refresh();
   }
 
@@ -67,19 +76,14 @@ export function PublicationCreateForm({
           </div>
           <div className="space-y-2">
             <Label htmlFor="description">Résumé / contenu</Label>
-            <textarea
-              id="description"
-              name="description"
-              rows={4}
-              className="flex w-full rounded-xl border border-input bg-background px-4 py-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
+            <Textarea id="description" name="description" rows={4} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="filiereId">Filière (optionnel)</Label>
             <select
               id="filiereId"
               name="filiereId"
-              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm"
             >
               <option value="">Général</option>
               {options.map((f) => (
@@ -90,9 +94,27 @@ export function PublicationCreateForm({
             </select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="image">URL image de couverture (optionnel)</Label>
-            <Input id="image" name="image" type="url" placeholder="https://…" />
+            <Label htmlFor="categorieId">Catégorie</Label>
+            <select
+              id="categorieId"
+              name="categorieId"
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm"
+            >
+              <option value="">—</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nom}
+                </option>
+              ))}
+            </select>
           </div>
+          <FileUploadControl
+            label="Image de couverture (optionnel)"
+            name="image"
+            value={cover}
+            onChange={setCover}
+            required={false}
+          />
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
           <Button type="submit" disabled={loading}>
             {loading ? "Publication…" : "Publier"}

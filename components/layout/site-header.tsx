@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { UserNav } from "@/components/layout/user-nav";
 
 const links = [

@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FileUploadControl } from "@/components/dashboard/file-upload-control";
 
 type FiliereOpt = { _id: string; nom: string; code: string };
 
@@ -19,6 +20,7 @@ export function HoraireCreateForm({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fichier, setFichier] = useState("");
 
   const options =
     allowedFiliereIds === null
@@ -32,7 +34,7 @@ export function HoraireCreateForm({
     const fd = new FormData(e.currentTarget);
     const body = {
       filiereId: String(fd.get("filiereId") ?? ""),
-      fichier: String(fd.get("fichier") ?? "").trim(),
+      fichier: fichier.trim() || String(fd.get("fichier") ?? "").trim(),
       dateDebut: String(fd.get("dateDebut") ?? ""),
       dateFin: String(fd.get("dateFin") ?? ""),
     };
@@ -48,6 +50,7 @@ export function HoraireCreateForm({
       return;
     }
     e.currentTarget.reset();
+    setFichier("");
     router.refresh();
   }
 
@@ -74,14 +77,12 @@ export function HoraireCreateForm({
               ))}
             </select>
           </div>
-          <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="fichier">URL du fichier (PDF ou image)</Label>
-            <Input
-              id="fichier"
+          <div className="sm:col-span-2">
+            <FileUploadControl
+              label="Fichier (PDF ou image)"
               name="fichier"
-              type="url"
-              required
-              placeholder="https://…"
+              value={fichier}
+              onChange={setFichier}
             />
           </div>
           <div className="space-y-2">

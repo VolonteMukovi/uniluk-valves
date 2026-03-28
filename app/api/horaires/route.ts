@@ -8,10 +8,11 @@ import { canManageHoraires } from "@/lib/permissions";
 import { resolveDashboardScope } from "@/lib/permissions";
 import Horaire from "@/models/Horaire";
 import Filiere from "@/models/Filiere";
+import { fichierRefSchema } from "@/lib/validators";
 
 const bodySchema = z.object({
   filiereId: z.string().min(1),
-  fichier: z.string().url(),
+  fichier: fichierRefSchema,
   dateDebut: z.string(),
   dateFin: z.string(),
 });
@@ -28,7 +29,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Données invalides" }, { status: 400 });
   }
 
-  await connectDB();
+  const conn = await connectDB();
+  if (!conn) {
+    return NextResponse.json({ error: "Base de données indisponible" }, { status: 503 });
+  }
   const filiereId = new mongoose.Types.ObjectId(parsed.data.filiereId);
   const filiere = await Filiere.findById(filiereId).lean();
   if (!filiere) {

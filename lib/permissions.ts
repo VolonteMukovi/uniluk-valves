@@ -1,6 +1,7 @@
 import type { Session } from "next-auth";
 import mongoose from "mongoose";
 import Filiere from "@/models/Filiere";
+import { connectDB } from "@/lib/mongodb";
 
 /** Périmètre filières pour les agrégats dashboard & listes filtrées. */
 export async function resolveDashboardScope(
@@ -23,6 +24,8 @@ export async function filiereIdsForSecretaire(session: Session): Promise<
   if (session.user.role !== "secretaire") return [];
   const domaines = session.user.domainesIds ?? [];
   if (domaines.length === 0) return [];
+  const conn = await connectDB();
+  if (!conn) return [];
   const ids = domaines
     .filter(Boolean)
     .map((id) => new mongoose.Types.ObjectId(id));

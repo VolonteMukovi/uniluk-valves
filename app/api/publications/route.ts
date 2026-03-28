@@ -11,13 +11,22 @@ import {
 } from "@/lib/permissions";
 import Publication from "@/models/Publication";
 import Filiere from "@/models/Filiere";
+import Categorie from "@/models/Categorie";
 
 const bodySchema = z.object({
   titre: z.string().min(2),
   description: z.string().optional(),
   type: z.enum(["communication", "scientifique"]),
   filiereId: z.string().optional().nullable(),
-  images: z.array(z.string().url()).optional(),
+  categorieId: z.string().optional().nullable(),
+  images: z
+    .array(
+      z.union([
+        z.string().url(),
+        z.string().refine((s) => s.startsWith("/uploads/"), "Chemin upload"),
+      ])
+    )
+    .optional(),
 });
 
 export async function POST(req: Request) {
@@ -40,7 +49,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
   }
 
-  await connectDB();
+  const conn = await connectDB();
+  if (!conn) {
+    return NextResponse.json({ error: "Base de données indisponible" }, { status: 503 });
+  }
 
   let filiereId: mongoose.Types.ObjectId | null = null;
   if (parsed.data.filiereId) {
@@ -60,12 +72,21 @@ export async function POST(req: Request) {
     );
   }
 
+  let categorieId: mongoose.Types.ObjectId | null = null;
+  if (parsed.data.categorieId) {
+    categorieId = new mongoose.Types.ObjectId(parsed.data.categorieId);
+    const cat = await Categorie.findById(categorieId).lean();
+    if (!cat) {
+      return NextResponse.json({ error: "Catégorie introuvable" }, { status: 404 });
+    }
+  }
+
   await Publication.create({
     titre: parsed.data.titre,
     description: parsed.data.description ?? "",
     images: parsed.data.images ?? [],
     type,
-    categorieId: null,
+    categorieId,
     auteurId: new mongoose.Types.ObjectId(session.user.id),
     filiereId,
     status: "actif",

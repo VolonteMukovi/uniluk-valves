@@ -35,5 +35,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# uploads (local dev)
-/public/uploads
+# uploads (local dev) — garder le dossier, pas les fichiers
+/public/uploads/*
+!/public/uploads/.gitkeep

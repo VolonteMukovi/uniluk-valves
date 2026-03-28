@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, CalendarDays, LayoutDashboard, Megaphone } from "lucide-react";
+import {
+  BookOpen,
+  CalendarDays,
+  LayoutDashboard,
+  Megaphone,
+  UserRound,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Role = "admin" | "secretaire" | "etudiant";
@@ -12,6 +18,7 @@ const items: { href: string; label: string; icon: typeof LayoutDashboard; roles:
   { href: "/dashboard/horaires", label: "Horaires", icon: CalendarDays, roles: ["admin", "secretaire"] },
   { href: "/dashboard/communications", label: "Com.", icon: Megaphone, roles: ["admin", "secretaire"] },
   { href: "/dashboard/publications", label: "Pub.", icon: BookOpen, roles: ["admin", "secretaire", "etudiant"] },
+  { href: "/dashboard/profil", label: "Moi", icon: UserRound, roles: ["admin", "secretaire", "etudiant"] },
 ];
 
 export function DashboardMobileNav({ role }: { role: Role }) {
@@ -31,7 +38,7 @@ export function DashboardMobileNav({ role }: { role: Role }) {
               <Link
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[10px] font-medium",
+                  "flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium",
                   active ? "text-primary" : "text-muted-foreground"
                 )}
               >

@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export const revalidate = 120;
 
 const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80";
+  "https://pbs.twimg.com/media/GzSHYdUXkAAAyh8.jpg";
 
 export default function HomePage() {
   return (
@@ -45,7 +45,7 @@ export default function HomePage() {
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5">
               <Image
                 src={HERO_IMAGE}
-                alt="Étudiants en bibliothèque"
+                alt="Université UNILUK"
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"

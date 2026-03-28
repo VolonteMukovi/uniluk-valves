@@ -77,6 +77,7 @@ export type PublicationListItem = {
   createdAt: string;
   images: string[];
   filiere?: { nom: string; code: string } | null;
+  categorie?: { nom: string } | null;
 };
 
 export async function getPublicPublications(params: {
@@ -102,16 +103,19 @@ export async function getPublicPublications(params: {
     query.$or = [{ titre: rx }, { description: rx }];
   }
 
-  const find = Publication.find(query).sort({ createdAt: -1 })
+  const find = Publication.find(query)
+    .sort({ createdAt: -1 })
     .skip(skip)
     .limit(PAGE_SIZE)
     .populate("filiereId", "nom code")
+    .populate("categorieId", "nom")
     .lean();
 
   const [raw, total] = await Promise.all([find, Publication.countDocuments(query)]);
 
   const items: PublicationListItem[] = raw.map((p) => {
     const pop = p.filiereId as unknown as { nom?: string; code?: string } | null;
+    const cat = p.categorieId as unknown as { nom?: string } | null;
     return {
       _id: p._id.toString(),
       titre: p.titre,
@@ -122,6 +126,10 @@ export async function getPublicPublications(params: {
       filiere: pop && typeof pop === "object" && "nom" in pop
         ? { nom: pop.nom ?? "", code: pop.code ?? "" }
         : null,
+      categorie:
+        cat && typeof cat === "object" && "nom" in cat
+          ? { nom: cat.nom ?? "" }
+          : null,
     };
   });
 

@@ -79,6 +79,9 @@ export default async function PublicationsPage({
                 <CardHeader className="pb-2">
                   <div className="flex flex-wrap gap-2">
                     <Badge variant="secondary">Scientifique</Badge>
+                    {p.categorie?.nom ? (
+                      <Badge variant="outline">{p.categorie.nom}</Badge>
+                    ) : null}
                     {p.filiere ? (
                       <Badge variant="outline">{p.filiere.code}</Badge>
                     ) : null}

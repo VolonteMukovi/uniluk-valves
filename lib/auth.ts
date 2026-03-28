@@ -16,7 +16,8 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
-        await connectDB();
+        const conn = await connectDB();
+        if (!conn) return null;
         const user = await User.findOne({ email: credentials.email }).lean();
         if (!user) return null;
         const ok = await bcrypt.compare(credentials.password, user.password);

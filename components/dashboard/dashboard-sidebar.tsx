@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   BookOpen,
   CalendarDays,
   LayoutDashboard,
   Megaphone,
+  Search,
   Settings2,
+  Tags,
+  UserRound,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,11 +25,15 @@ const items: {
   roles: Role[];
 }[] = [
   { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard, roles: ["admin", "secretaire", "etudiant"] },
+  { href: "/dashboard/profil", label: "Profil", icon: UserRound, roles: ["admin", "secretaire", "etudiant"] },
+  { href: "/dashboard/recherche", label: "Recherche", icon: Search, roles: ["admin", "secretaire", "etudiant"] },
+  { href: "/dashboard/notifications", label: "Notifications", icon: Bell, roles: ["admin", "secretaire", "etudiant"] },
   { href: "/dashboard/horaires", label: "Horaires", icon: CalendarDays, roles: ["admin", "secretaire"] },
   { href: "/dashboard/communications", label: "Communications", icon: Megaphone, roles: ["admin", "secretaire"] },
   { href: "/dashboard/publications", label: "Publications", icon: BookOpen, roles: ["admin", "secretaire", "etudiant"] },
   { href: "/dashboard/utilisateurs", label: "Utilisateurs", icon: Users, roles: ["admin"] },
   { href: "/dashboard/structure", label: "Domaines & filières", icon: Settings2, roles: ["admin"] },
+  { href: "/dashboard/categories", label: "Catégories", icon: Tags, roles: ["admin"] },
 ];
 
 export function DashboardSidebar({ role }: { role: Role }) {

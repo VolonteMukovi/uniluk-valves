@@ -18,6 +18,16 @@ Si malgré tout la connexion échoue (pare-feu bloquant le DNS externe, entrepri
 
 Sans ces trois variables, la vitrine peut s’afficher mais **pas** l’authentification ni les données MongoDB.
 
+### Déploiement Vercel
+
+1. **Variables d’environnement** (Project → Settings → Environment Variables), pour *Production* (et Preview si besoin) :
+   - `MONGODB_URI`, `NEXTAUTH_SECRET`
+   - **`NEXTAUTH_URL`** = l’URL exacte du déploiement, en **https**, **sans** slash final  
+     Ex. `https://uniluk-valves.vercel.app`  
+     Si cette valeur est fausse (ex. encore `http://localhost:3000`) ou absente alors que le site est en HTTPS, vous pouvez avoir des **erreurs de connexion** ou une boucle **`ERR_TOO_MANY_REDIRECTS`** sur `/dashboard`.
+2. **Fichiers uploadés (PDF, images)** : sur Vercel, le système de fichiers du conteneur n’est **pas** persistant. Activez **Vercel Blob** et ajoutez **`BLOB_READ_WRITE_TOKEN`** (store en lecture-écriture). Les nouveaux uploads renverront une URL publique `https://…blob.vercel-storage.com/…` enregistrée en base. Sans Blob, les fichiers écrits en `public/uploads` disparaissent au redéploiement et les anciennes URLs `/uploads/…` renvoient **404**.
+3. Après modification des variables, **redéployez** le projet.
+
 ### MongoDB Atlas
 
 1. Créez un cluster et un utilisateur base de données.
@@ -50,10 +60,8 @@ Cela crée notamment domaines, filières, une catégorie et un compte **admin** 
 
 ### Connexion
 
-1. Aller sur **`/login`**
-2. Saisir email + mot de passe (comptes créés par un **admin** dans le dashboard).
-
-Il n’y a **pas** d’auto-inscription publique : les comptes sont gérés par l’administration.
+1. Aller sur **`/login`** (ou **`/inscription`** pour un compte **étudiant**).
+2. Saisir email + mot de passe. Les comptes **staff** (admin, secrétaire) sont créés par un **admin** dans le dashboard.
 
 ### Création des utilisateurs (admin)
 
@@ -94,6 +102,18 @@ Il n’y a **pas** d’auto-inscription publique : les comptes sont gérés par 
 - **`MONGODB_URI`** : obligatoire pour login, seed, API et dashboard données.
 
 Après correction du `.env.local`, redémarrez `npm run dev` (ou refaites un `npm run build`).
+
+### Vercel : `ERR_TOO_MANY_REDIRECTS` sur `/dashboard`
+
+1. Dans **Vercel → Settings → Environment Variables**, mettez **`NEXTAUTH_URL`** = l’URL **HTTPS** exacte du site (ex. `https://uniluk-valves.vercel.app`, **sans** `/` à la fin). Pas de `http://localhost` en production.
+2. Vérifiez que **`NEXTAUTH_SECRET`** est bien défini pour l’environnement **Production**.
+3. Redéployez, puis videz les **cookies** du site dans le navigateur (ou navigation privée) et reconnectez-vous.
+
+Le projet **n’utilise plus** le middleware NextAuth sur `/dashboard` : la protection repose sur **`app/dashboard/layout.tsx`**, ce qui évite les boucles entre middleware Edge et `getServerSession`.
+
+### Vercel : fichiers `/uploads/...` en 404
+
+Les fichiers écrits sous `public/uploads` **ne survivent pas** aux déploiements. Configurez **`BLOB_READ_WRITE_TOKEN`** (Vercel Blob) : les **nouveaux** uploads recevront une URL `https://….blob.vercel-storage.com/…`. Les anciennes entrées en base pointant vers `/uploads/…` devront être re-publiées ou mises à jour manuellement.
 
 ## 6. Dépannage (timeout / connexion refusée)
 

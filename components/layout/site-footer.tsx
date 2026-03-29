@@ -20,6 +20,9 @@ export function SiteFooter() {
           <Link href="/publications" className="hover:text-primary">
             Publications
           </Link>
+          <Link href="/inscription" className="hover:text-primary">
+            Inscription
+          </Link>
           <Link href="/login" className="hover:text-primary">
             Connexion
           </Link>

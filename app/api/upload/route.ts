@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { randomUUID } from "crypto";
+import { put } from "@vercel/blob";
 import { requireAuth } from "@/lib/api/route-helpers";
 
 export const runtime = "nodejs";
@@ -51,9 +52,28 @@ export async function POST(req: Request) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  const name = `${randomUUID()}${ext}`;
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+
+  if (blobToken) {
+    try {
+      const key = `uniluk-uploads/${name}`;
+      const blob = await put(key, buffer, {
+        access: "public",
+        contentType: file.type || "application/octet-stream",
+      });
+      return NextResponse.json({ url: blob.url });
+    } catch (e) {
+      console.error("[upload] Vercel Blob:", e);
+      return NextResponse.json(
+        { error: "Échec du stockage distant (vérifiez BLOB_READ_WRITE_TOKEN)." },
+        { status: 502 }
+      );
+    }
+  }
+
   const dir = join(process.cwd(), "public", "uploads");
   await mkdir(dir, { recursive: true });
-  const name = `${randomUUID()}${ext}`;
   await writeFile(join(dir, name), buffer);
 
   return NextResponse.json({ url: `/uploads/${name}` });

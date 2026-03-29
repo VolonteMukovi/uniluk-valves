@@ -6,6 +6,11 @@ import User from "@/models/User";
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
+  /** Sur Vercel (HTTPS), forcer les cookies sécurisés même si NEXTAUTH_URL est mal défini. */
+  useSecureCookies:
+    process.env.VERCEL === "1" ||
+    (typeof process.env.NEXTAUTH_URL === "string" &&
+      process.env.NEXTAUTH_URL.startsWith("https://")),
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: "/login" },
   providers: [

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getPublicPublications } from "@/lib/data/public";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
+import { AuthorCredit } from "@/components/public/author-credit";
 
 export const revalidate = 60;
 
@@ -65,7 +67,11 @@ export default async function CommunicationsPage({
         <ul className="space-y-4">
           {data.items.map((p) => (
             <li key={p._id}>
-              <Card className="transition-shadow hover:shadow-md">
+              <Link
+                href={`/communications/${p._id}`}
+                className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+              <Card className="cursor-pointer transition-shadow hover:shadow-md">
                 <CardHeader className="pb-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge>Officiel</Badge>
@@ -85,12 +91,14 @@ export default async function CommunicationsPage({
                   </div>
                   <CardTitle className="text-xl">{p.titre}</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                <CardContent className="space-y-2">
+                  <AuthorCredit auteur={p.auteur} />
+                  <p className="line-clamp-4 text-sm leading-relaxed text-muted-foreground">
                     {p.description || "—"}
                   </p>
                 </CardContent>
               </Card>
+              </Link>
             </li>
           ))}
         </ul>

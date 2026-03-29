@@ -7,6 +7,7 @@ import { requireAuth, requireAdmin } from "@/lib/api/route-helpers";
 import User from "@/models/User";
 import Filiere from "@/models/Filiere";
 import Domaine from "@/models/Domaine";
+import { assertSecretaireFiliereMatchesDomains } from "@/lib/secretaire-filiere";
 
 const createSchema = z.object({
   nom: z.string().min(1),
@@ -71,13 +72,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Email déjà utilisé" }, { status: 409 });
   }
 
-  let filiereId: mongoose.Types.ObjectId | null = null;
-  if (parsed.data.filiereId) {
-    filiereId = new mongoose.Types.ObjectId(parsed.data.filiereId);
-    const f = await Filiere.findById(filiereId).lean();
-    if (!f) return NextResponse.json({ error: "Filière introuvable" }, { status: 404 });
-  }
-
   const domainesIds: mongoose.Types.ObjectId[] = [];
   if (parsed.data.domainesIds?.length) {
     for (const did of parsed.data.domainesIds) {
@@ -87,6 +81,26 @@ export async function POST(req: Request) {
       const d = await Domaine.findById(did).lean();
       if (!d) return NextResponse.json({ error: "Domaine introuvable" }, { status: 404 });
       domainesIds.push(new mongoose.Types.ObjectId(did));
+    }
+  }
+
+  let filiereId: mongoose.Types.ObjectId | null = null;
+  if (parsed.data.filiereId) {
+    filiereId = new mongoose.Types.ObjectId(parsed.data.filiereId);
+    const f = await Filiere.findById(filiereId).lean();
+    if (!f) return NextResponse.json({ error: "Filière introuvable" }, { status: 404 });
+  }
+
+  if (parsed.data.role === "secretaire") {
+    if (!filiereId) {
+      return NextResponse.json(
+        { error: "Les secrétaires doivent avoir une filière de rattachement (publications et horaires automatiques)." },
+        { status: 400 }
+      );
+    }
+    const check = await assertSecretaireFiliereMatchesDomains(filiereId, domainesIds);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
     }
   }
 

@@ -22,16 +22,9 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { FileUploadControl } from "@/components/dashboard/file-upload-control";
-
-type H = {
-  _id: string;
-  fichier: string;
-  status: string;
-  dateDebut: string;
-  dateFin: string;
-  filiereId: string;
-  filiere: { nom: string; code: string } | null;
-};
+import { AuthorCredit } from "@/components/public/author-credit";
+import { HorairePeriodeBadge } from "@/components/public/horaire-periode-badge";
+import type { DashboardHoraireRow } from "@/lib/data/dashboard-lists";
 
 type FiliereOpt = { _id: string; nom: string; code: string };
 
@@ -39,14 +32,17 @@ export function HorairesList({
   items,
   filieres,
   allowedFiliereIds,
+  lockFiliereOnEdit,
 }: {
-  items: H[];
+  items: DashboardHoraireRow[];
   filieres: FiliereOpt[];
   allowedFiliereIds: string[] | null;
+  /** Secrétaire : la filière d’un horaire ne peut pas être changée depuis ce formulaire. */
+  lockFiliereOnEdit?: boolean;
 }) {
   const router = useRouter();
-  const [edit, setEdit] = useState<H | null>(null);
-  const [del, setDel] = useState<H | null>(null);
+  const [edit, setEdit] = useState<DashboardHoraireRow | null>(null);
+  const [del, setDel] = useState<DashboardHoraireRow | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [fichierEdit, setFichierEdit] = useState("");
@@ -56,7 +52,7 @@ export function HorairesList({
       ? filieres
       : filieres.filter((f) => allowedFiliereIds.includes(f._id));
 
-  function openEdit(h: H) {
+  function openEdit(h: DashboardHoraireRow) {
     setEdit(h);
     setFichierEdit(h.fichier);
     setErr(null);
@@ -73,8 +69,10 @@ export function HorairesList({
       dateDebut: String(fd.get("dateDebut")),
       dateFin: String(fd.get("dateFin")),
       status: String(fd.get("status")),
-      filiereId: String(fd.get("filiereId")),
     };
+    if (!lockFiliereOnEdit) {
+      body.filiereId = String(fd.get("filiereId"));
+    }
     const res = await fetch(`/api/horaires/${edit._id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -121,10 +119,12 @@ export function HorairesList({
                 {h.filiere ? (
                   <Badge variant="secondary">{h.filiere.code}</Badge>
                 ) : null}
-                <Badge variant={h.status === "actif" ? "success" : "outline"}>
-                  {h.status}
+                <HorairePeriodeBadge periode={h.periodeCalendrier} />
+                <Badge variant={h.status === "actif" ? "outline" : "secondary"} title="Statut fiche (publication)">
+                  Fiche : {h.status}
                 </Badge>
               </div>
+              <AuthorCredit auteur={h.auteur} className="mt-1" />
               <p className="mt-1 text-sm text-muted-foreground">
                 {h.filiere?.nom ?? "—"} ·{" "}
                 {new Date(h.dateDebut).toLocaleDateString("fr-FR")} —{" "}
@@ -167,22 +167,34 @@ export function HorairesList({
           </DialogHeader>
           {edit ? (
             <form onSubmit={saveEdit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="ef">Filière</Label>
-                <select
-                  id="ef"
-                  name="filiereId"
-                  required
-                  defaultValue={edit.filiereId}
-                  className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  {filiereOptions.map((f) => (
-                    <option key={f._id} value={f._id}>
-                      {f.nom} ({f.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {lockFiliereOnEdit ? (
+                <div className="space-y-2">
+                  <Label>Filière</Label>
+                  <p className="rounded-xl border border-border/60 bg-muted/40 px-3 py-2 text-sm">
+                    {edit.filiere?.nom ?? "—"}{" "}
+                    <span className="text-muted-foreground">
+                      ({edit.filiere?.code ?? edit.filiereId})
+                    </span>
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label htmlFor="ef">Filière</Label>
+                  <select
+                    id="ef"
+                    name="filiereId"
+                    required
+                    defaultValue={edit.filiereId}
+                    className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                  >
+                    {filiereOptions.map((f) => (
+                      <option key={f._id} value={f._id}>
+                        {f.nom} ({f.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <FileUploadControl
                 label="Fichier"
                 name="xf"

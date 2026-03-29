@@ -9,14 +9,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 type FiliereOpt = { _id: string; nom: string; code: string };
 
+export type AssignedFiliere = { id: string; nom: string; code: string };
+
 export function CommunicationCreateForm({
   filieres,
   allowedFiliereIds,
   isAdmin,
+  assignedFiliere,
 }: {
   filieres: FiliereOpt[];
   allowedFiliereIds: string[] | null;
   isAdmin: boolean;
+  assignedFiliere?: AssignedFiliere | null;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -33,7 +37,9 @@ export function CommunicationCreateForm({
     setLoading(true);
     setError(null);
     const fd = new FormData(form);
-    const filiereRaw = String(fd.get("filiereId") ?? "").trim();
+    const filiereRaw = assignedFiliere
+      ? assignedFiliere.id
+      : String(fd.get("filiereId") ?? "").trim();
     const body = {
       titre: String(fd.get("titre") ?? "").trim(),
       description: String(fd.get("description") ?? "").trim(),
@@ -76,28 +82,41 @@ export function CommunicationCreateForm({
               placeholder="Texte visible sur le site public…"
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="filiereId">Filière</Label>
-            <select
-              id="filiereId"
-              name="filiereId"
-              required={!isAdmin}
-              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {isAdmin ? <option value="">Communication générale (toutes filières)</option> : null}
-              {!isAdmin ? <option value="">— Choisir —</option> : null}
-              {options.map((f) => (
-                <option key={f._id} value={f._id}>
-                  {f.nom} ({f.code})
-                </option>
-              ))}
-            </select>
-            {isAdmin ? (
-              <p className="text-xs text-muted-foreground">
-                Laissez « générale » pour une annonce sans filière ciblée.
+          {assignedFiliere ? (
+            <div className="space-y-2">
+              <Label>Filière</Label>
+              <p className="rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 text-sm font-medium">
+                {assignedFiliere.nom}{" "}
+                <span className="text-muted-foreground">({assignedFiliere.code})</span>
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                  Annonce rattachée à votre filière (définie par l’administration).
+                </span>
               </p>
-            ) : null}
-          </div>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Label htmlFor="filiereId">Filière</Label>
+              <select
+                id="filiereId"
+                name="filiereId"
+                required={!isAdmin}
+                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {isAdmin ? <option value="">Communication générale (toutes filières)</option> : null}
+                {!isAdmin ? <option value="">— Choisir —</option> : null}
+                {options.map((f) => (
+                  <option key={f._id} value={f._id}>
+                    {f.nom} ({f.code})
+                  </option>
+                ))}
+              </select>
+              {isAdmin ? (
+                <p className="text-xs text-muted-foreground">
+                  Laissez « générale » pour une annonce sans filière ciblée.
+                </p>
+              ) : null}
+            </div>
+          )}
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
           <Button type="submit" disabled={loading}>
             {loading ? "Publication…" : "Publier"}

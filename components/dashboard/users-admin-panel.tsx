@@ -186,7 +186,7 @@ export function UsersAdminPanel({
           <Input id={`${prefix}mat`} name="matricule" defaultValue={u?.matricule ?? ""} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${prefix}fil`}>Filière (étudiant)</Label>
+          <Label htmlFor={`${prefix}fil`}>Filière (étudiant &amp; secrétaire)</Label>
           <select
             id={`${prefix}fil`}
             name="filiereId"
@@ -200,6 +200,10 @@ export function UsersAdminPanel({
               </option>
             ))}
           </select>
+          <p className="text-xs text-muted-foreground">
+            Pour un <strong>secrétaire</strong> : obligatoire — même filière que pour les publications
+            automatiques ; doit appartenir à l’un des domaines cochés ci-dessous.
+          </p>
         </div>
         <div className="space-y-2">
           <p className="text-sm font-medium">Domaines (secrétaire)</p>

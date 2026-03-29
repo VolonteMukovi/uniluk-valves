@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getPublicPublications } from "@/lib/data/public";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
+import { AuthorCredit } from "@/components/public/author-credit";
 
 export const revalidate = 60;
 
@@ -64,7 +66,11 @@ export default async function PublicationsPage({
         <ul className="grid gap-6 sm:grid-cols-2">
           {data.items.map((p) => (
             <li key={p._id}>
-              <Card className="h-full overflow-hidden transition-shadow hover:shadow-md">
+              <Link
+                href={`/publications/${p._id}`}
+                className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+              <Card className="h-full cursor-pointer overflow-hidden transition-shadow hover:shadow-md">
                 {p.images[0] ? (
                   <div className="relative aspect-video w-full overflow-hidden bg-muted">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -88,12 +94,14 @@ export default async function PublicationsPage({
                   </div>
                   <CardTitle className="text-lg leading-snug">{p.titre}</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-2">
+                  <AuthorCredit auteur={p.auteur} />
                   <p className="line-clamp-4 text-sm text-muted-foreground">
                     {p.description || "—"}
                   </p>
                 </CardContent>
               </Card>
+              </Link>
             </li>
           ))}
         </ul>

@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FileUploadControl } from "@/components/dashboard/file-upload-control";
 import type { DashboardPublicationRow } from "@/lib/data/dashboard-lists";
+import { AuthorCredit } from "@/components/public/author-credit";
 
 type FiliereOpt = { _id: string; nom: string; code: string };
 type CatOpt = { id: string; nom: string };
@@ -34,6 +35,7 @@ export function PublicationsList({
   categories,
   allowedFiliereIds,
   isAdmin,
+  lockFiliereOnEdit,
 }: {
   items: DashboardPublicationRow[];
   type: "communication" | "scientifique";
@@ -41,6 +43,7 @@ export function PublicationsList({
   categories: CatOpt[];
   allowedFiliereIds: string[] | null;
   isAdmin: boolean;
+  lockFiliereOnEdit?: boolean;
 }) {
   const router = useRouter();
   const [edit, setEdit] = useState<DashboardPublicationRow | null>(null);
@@ -66,13 +69,15 @@ export function PublicationsList({
     setLoading(true);
     setErr(null);
     const fd = new FormData(e.currentTarget);
-    const filiereVal = String(fd.get("filiereId") ?? "");
     const body: Record<string, unknown> = {
       titre: String(fd.get("titre")),
       description: String(fd.get("description")),
       status: String(fd.get("status")),
-      filiereId: filiereVal === "" ? null : filiereVal,
     };
+    if (!lockFiliereOnEdit) {
+      const filiereVal = String(fd.get("filiereId") ?? "");
+      body.filiereId = filiereVal === "" ? null : filiereVal;
+    }
     if (type === "scientifique") {
       const cat = String(fd.get("categorieId") ?? "");
       body.categorieId = cat === "" ? null : cat;
@@ -130,6 +135,7 @@ export function PublicationsList({
                 </time>
               </div>
               <p className="mt-2 font-medium">{p.titre}</p>
+              <AuthorCredit auteur={p.auteur} className="mt-1" />
               {p.description ? (
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
               ) : null}
@@ -168,25 +174,41 @@ export function PublicationsList({
                 <Label htmlFor="pd">Contenu</Label>
                 <Textarea id="pd" name="description" rows={4} defaultValue={edit.description} />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="pf">Filière</Label>
-                <select
-                  id="pf"
-                  name="filiereId"
-                  className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                  defaultValue={edit.filiereId ?? ""}
-                >
-                  {type === "communication" && isAdmin ? (
-                    <option value="">Général</option>
-                  ) : null}
-                  {type === "scientifique" ? <option value="">Général</option> : null}
-                  {filiereOptions.map((f) => (
-                    <option key={f._id} value={f._id}>
-                      {f.nom} ({f.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {lockFiliereOnEdit ? (
+                <div className="space-y-2">
+                  <Label>Filière</Label>
+                  <p className="rounded-xl border border-border/60 bg-muted/40 px-3 py-2 text-sm">
+                    {edit.filiere ? (
+                      <>
+                        {edit.filiere.nom}{" "}
+                        <span className="text-muted-foreground">({edit.filiere.code})</span>
+                      </>
+                    ) : (
+                      <span className="text-muted-foreground">Général</span>
+                    )}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label htmlFor="pf">Filière</Label>
+                  <select
+                    id="pf"
+                    name="filiereId"
+                    className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    defaultValue={edit.filiereId ?? ""}
+                  >
+                    {type === "communication" && isAdmin ? (
+                      <option value="">Général</option>
+                    ) : null}
+                    {type === "scientifique" ? <option value="">Général</option> : null}
+                    {filiereOptions.map((f) => (
+                      <option key={f._id} value={f._id}>
+                        {f.nom} ({f.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               {type === "scientifique" ? (
                 <>
                   <div className="space-y-2">

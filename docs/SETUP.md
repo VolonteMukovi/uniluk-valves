@@ -69,7 +69,7 @@ Cela crée notamment domaines, filières, une catégorie et un compte **admin** 
 2. **`/dashboard/utilisateurs`** → *Nouvel utilisateur*
 3. Renseigner nom, email, mot de passe, rôle :
    - **Admin** : accès total, gestion des utilisateurs, domaines, filières, catégories
-   - **Secrétaire** : cocher les **domaines** gérés ; peut publier horaires et communications dans le périmètre des filières de ces domaines
+   - **Secrétaire** : cocher les **domaines** gérés et choisir une **filière de rattachement** (obligatoire, doit appartenir à l’un de ces domaines). Les horaires et publications utilisent cette filière automatiquement (plus de liste déroulante côté secrétaire).
    - **Étudiant** : choisir une **filière** ; consultation + possibilité de publications scientifiques selon les règles du dashboard
 
 ### Affectations
@@ -90,8 +90,13 @@ Cela crée notamment domaines, filières, une catégorie et un compte **admin** 
 
 | Commande | Action |
 |----------|--------|
-| `npm run dev` | Développement |
+| `npm run clean` | Supprime le dossier **`.next`** (utile après erreurs cache Webpack / `EPERM`). |
+| `npm run dev` | Développement : **`next dev` seul** (pas de `NODE_OPTIONS` par défaut) — évite les plantages au démarrage du type **« Re-embedded builtins » / OOM** sur PC très à court de RAM. Cache Webpack désactivé en dev (`next.config.ts`). |
+| `npm run dev:heap` | Si la compilation échoue en **JavaScript heap out of memory**, ajoute **~1,5 Go** de heap (`NODE_OPTIONS`). |
+| `npm run dev:heap:max` | Comme ci-dessus avec **~3 Go** (si `dev:heap` ne suffit pas). |
+| `npm run dev:turbo` | **Turbopack** (plus rapide si stable sur votre PC). |
 | `npm run build` | Build production |
+| `npm run build:heap` | Même chose avec heap **~4 Go** si le build échoue en **out of memory**. |
 | `npm run seed` | Données minimales + admin de démo |
 | `npm run lint` | Lint |
 
@@ -117,6 +122,11 @@ Les fichiers écrits sous `public/uploads` **ne survivent pas** aux déploiement
 
 ## 6. Dépannage (timeout / connexion refusée)
 
+- **OOM au tout début du `npm run dev` (« Re-embedded builtins », « Zone », etc.)** : **`NODE_OPTIONS=--max-old-space-size=…`** peut faire échouer **VirtualAlloc** avant même que Next compile. Utilisez **`npm run dev`** (sans heap forcée). Si ensuite la **compilation** plante en heap OOM, passez à **`npm run dev:heap`** puis **`dev:heap:max`**. **Désactivez `NODE_OPTIONS` global** dans les variables d’environnement Windows s’il est défini en permanence.
+- **Panic Turbopack** : restez sur **`npm run dev`** (Webpack) ; n’utilisez **`dev:turbo`** que si c’est stable chez vous.
+- **Cache corrompu** : **`npm run clean`** puis **`npm run dev`** (un seul terminal / un seul serveur).
+- **Windows : `VirtualAlloc failed` / « ne peut exécuter le programme »** : utilisez **`npm run dev`** (`next` via `node_modules/.bin`). Augmentez le **fichier d’échange** et fermez les applis si la RAM est saturée.
+- **`EPERM` rename dans `.next\cache\webpack`** : arrêtez l’autre **`next dev`** (ex. `netstat -ano | findstr :3000` puis `taskkill /PID … /F`), **`npm run clean`**, exclusion antivirus sur le dossier du projet.
 - **Atlas → Network Access** : autorisez votre IP (ou `0.0.0.0/0` le temps des tests, puis restreignez).
 - Vérifiez utilisateur / mot de passe dans l’URI (caractères spéciaux → [encoder en URL](https://www.mongodb.com/docs/manual/reference/connection-string/)).
 - Testez depuis votre machine : `npm run seed` ou `GET http://localhost:3000/api/health/db` avec `npm run dev` lancé.

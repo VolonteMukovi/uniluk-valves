@@ -10,12 +10,17 @@ import { FileUploadControl } from "@/components/dashboard/file-upload-control";
 
 type FiliereOpt = { _id: string; nom: string; code: string };
 
+export type AssignedFiliere = { id: string; nom: string; code: string };
+
 export function HoraireCreateForm({
   filieres,
   allowedFiliereIds,
+  assignedFiliere,
 }: {
   filieres: FiliereOpt[];
   allowedFiliereIds: string[] | null;
+  /** Secrétaire : pas de liste déroulante, filière imposée par le profil. */
+  assignedFiliere?: AssignedFiliere | null;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -34,7 +39,7 @@ export function HoraireCreateForm({
     setError(null);
     const fd = new FormData(form);
     const body = {
-      filiereId: String(fd.get("filiereId") ?? ""),
+      filiereId: assignedFiliere?.id ?? String(fd.get("filiereId") ?? ""),
       fichier: fichier.trim() || String(fd.get("fichier") ?? "").trim(),
       dateDebut: String(fd.get("dateDebut") ?? ""),
       dateFin: String(fd.get("dateFin") ?? ""),
@@ -63,20 +68,33 @@ export function HoraireCreateForm({
       <CardContent>
         <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="filiereId">Filière</Label>
-            <select
-              id="filiereId"
-              name="filiereId"
-              required
-              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="">— Choisir —</option>
-              {options.map((f) => (
-                <option key={f._id} value={f._id}>
-                  {f.nom} ({f.code})
-                </option>
-              ))}
-            </select>
+            <Label htmlFor={assignedFiliere ? "filiere-ro" : "filiereId"}>Filière</Label>
+            {assignedFiliere ? (
+              <p
+                id="filiere-ro"
+                className="rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 text-sm font-medium"
+              >
+                {assignedFiliere.nom}{" "}
+                <span className="text-muted-foreground">({assignedFiliere.code})</span>
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                  Rattachement défini par l’administration — non modifiable ici.
+                </span>
+              </p>
+            ) : (
+              <select
+                id="filiereId"
+                name="filiereId"
+                required
+                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <option value="">— Choisir —</option>
+                {options.map((f) => (
+                  <option key={f._id} value={f._id}>
+                    {f.nom} ({f.code})
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
           <div className="sm:col-span-2">
             <FileUploadControl

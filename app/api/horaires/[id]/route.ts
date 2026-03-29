@@ -68,7 +68,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     }
     update.dateFin = d;
   }
-  if (parsed.data.filiereId) {
+  if (session.user.role !== "secretaire" && parsed.data.filiereId) {
     const fid = new mongoose.Types.ObjectId(parsed.data.filiereId);
     const f = await Filiere.findById(fid).lean();
     if (!f) return NextResponse.json({ error: "Filière introuvable" }, { status: 404 });

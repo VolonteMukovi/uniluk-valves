@@ -80,7 +80,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     }
   }
 
-  if (parsed.data.filiereId !== undefined) {
+  if (session.user.role !== "secretaire" && parsed.data.filiereId !== undefined) {
     if (parsed.data.filiereId === null || parsed.data.filiereId === "") {
       if (pub.type === "communication" && session.user.role !== "admin") {
         return NextResponse.json(

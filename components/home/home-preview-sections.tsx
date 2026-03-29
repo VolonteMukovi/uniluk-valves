@@ -3,6 +3,8 @@ import { ArrowRight, CalendarDays, FileDown, GraduationCap, Megaphone } from "lu
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthorCredit } from "@/components/public/author-credit";
+import { HorairePeriodeBadge } from "@/components/public/horaire-periode-badge";
 import type { HoraireListItem, PublicationListItem } from "@/lib/data/public";
 
 function formatRange(from: string, to: string) {
@@ -74,28 +76,30 @@ export function HomePreviewSections({
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {horaires.map((h) => (
                 <li key={h._id}>
-                  <Card className="h-full border-border/60 bg-white/90 shadow-sm transition-shadow hover:shadow-md">
+                  <Link
+                    href={`/horaires/${h._id}`}
+                    className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                  <Card className="h-full cursor-pointer border-border/60 bg-white/90 shadow-sm transition-shadow hover:shadow-md">
                     <CardHeader className="pb-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {h.filiere ? <Badge variant="secondary">{h.filiere.code}</Badge> : null}
+                        <HorairePeriodeBadge periode={h.periodeCalendrier} />
                         <CardTitle className="text-base font-semibold leading-snug">
                           {h.filiere?.nom ?? "Horaire"}
                         </CardTitle>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-3">
+                      <AuthorCredit auteur={h.auteur} />
                       <p className="text-sm text-muted-foreground">{formatRange(h.dateDebut, h.dateFin)}</p>
-                      <Link
-                        href={h.fichier}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-                      >
-                        <FileDown className="size-4 shrink-0" />
-                        Ouvrir le document
-                      </Link>
+                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                        <FileDown className="size-4 shrink-0" aria-hidden />
+                        Voir le détail
+                      </span>
                     </CardContent>
                   </Card>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -144,7 +148,11 @@ export function HomePreviewSections({
             <ul className="space-y-4">
               {communications.map((p) => (
                 <li key={p._id}>
-                  <Card className="border-border/60 bg-white/90 shadow-sm transition-shadow hover:shadow-md">
+                  <Link
+                    href={`/communications/${p._id}`}
+                    className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                  <Card className="cursor-pointer border-border/60 bg-white/90 shadow-sm transition-shadow hover:shadow-md">
                     <CardHeader className="pb-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge>Officiel</Badge>
@@ -159,12 +167,14 @@ export function HomePreviewSections({
                       </div>
                       <CardTitle className="text-lg leading-snug">{p.titre}</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-2">
+                      <AuthorCredit auteur={p.auteur} />
                       <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
                         {p.description || "—"}
                       </p>
                     </CardContent>
                   </Card>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -213,7 +223,11 @@ export function HomePreviewSections({
             <ul className="grid gap-5 sm:grid-cols-2">
               {publications.map((p) => (
                 <li key={p._id}>
-                  <Card className="h-full overflow-hidden border-border/60 bg-white/90 shadow-sm transition-shadow hover:shadow-md">
+                  <Link
+                    href={`/publications/${p._id}`}
+                    className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  >
+                  <Card className="h-full cursor-pointer overflow-hidden border-border/60 bg-white/90 shadow-sm transition-shadow hover:shadow-md">
                     {p.images[0] ? (
                       <div className="relative aspect-video w-full overflow-hidden bg-muted">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -233,10 +247,12 @@ export function HomePreviewSections({
                       </div>
                       <CardTitle className="text-base leading-snug">{p.titre}</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-2">
+                      <AuthorCredit auteur={p.auteur} />
                       <p className="line-clamp-3 text-sm text-muted-foreground">{p.description || "—"}</p>
                     </CardContent>
                   </Card>
+                  </Link>
                 </li>
               ))}
             </ul>

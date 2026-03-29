@@ -4,14 +4,15 @@ import { z } from "zod";
 import mongoose from "mongoose";
 import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
-import { canManageHoraires } from "@/lib/permissions";
-import { resolveDashboardScope } from "@/lib/permissions";
+import { canManageHoraires, resolveDashboardScope } from "@/lib/permissions";
+import { loadPublishingFiliereIdForSecretaire } from "@/lib/secretaire-filiere";
 import Horaire from "@/models/Horaire";
 import Filiere from "@/models/Filiere";
 import { fichierRefSchema } from "@/lib/validators";
 
 const bodySchema = z.object({
-  filiereId: z.string().min(1),
+  /** Ignoré pour le rôle secrétaire (filière imposée par le profil). */
+  filiereId: z.string().optional(),
   fichier: fichierRefSchema,
   dateDebut: z.string(),
   dateFin: z.string(),
@@ -33,7 +34,22 @@ export async function POST(req: Request) {
   if (!conn) {
     return NextResponse.json({ error: "Base de données indisponible" }, { status: 503 });
   }
-  const filiereId = new mongoose.Types.ObjectId(parsed.data.filiereId);
+
+  let filiereId: mongoose.Types.ObjectId;
+  if (session.user.role === "secretaire") {
+    const sec = await loadPublishingFiliereIdForSecretaire(session.user.id);
+    if (!sec.ok) {
+      return NextResponse.json({ error: sec.error }, { status: sec.status });
+    }
+    filiereId = sec.filiereId;
+  } else {
+    const raw = parsed.data.filiereId?.trim();
+    if (!raw) {
+      return NextResponse.json({ error: "Filière requise" }, { status: 400 });
+    }
+    filiereId = new mongoose.Types.ObjectId(raw);
+  }
+
   const filiere = await Filiere.findById(filiereId).lean();
   if (!filiere) {
     return NextResponse.json({ error: "Filière introuvable" }, { status: 404 });

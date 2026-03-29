@@ -1,38 +1,78 @@
 import { connectDB } from "@/lib/mongodb";
 import Horaire from "@/models/Horaire";
 import Publication from "@/models/Publication";
+import "@/models/User";
 import mongoose from "mongoose";
+import { authorFromPopulatedUser, type PublicAuthorInfo } from "@/lib/publisher-display";
+import {
+  getHorairePeriodeCalendrier,
+  horairePeriodeMongoMatch,
+  type HorairePeriodeCalendrier,
+} from "@/lib/horaire-periode-calendrier";
+import type { FilterQuery } from "mongoose";
 
-export async function listHorairesDashboard(scope: mongoose.Types.ObjectId[] | "all") {
+function refIdString(ref: unknown): string {
+  if (ref == null) return "";
+  if (typeof ref === "object" && "_id" in (ref as object)) {
+    return String((ref as { _id: mongoose.Types.ObjectId })._id);
+  }
+  return String(ref);
+}
+
+export type DashboardHoraireRow = {
+  _id: string;
+  fichier: string;
+  status: string;
+  dateDebut: string;
+  dateFin: string;
+  filiereId: string;
+  filiere: { nom: string; code: string } | null;
+  auteur: PublicAuthorInfo | null;
+  periodeCalendrier: HorairePeriodeCalendrier;
+};
+
+export async function listHorairesDashboard(
+  scope: mongoose.Types.ObjectId[] | "all",
+  opts?: { periodeCalendrier?: "actif" | "archive" | "all" }
+): Promise<DashboardHoraireRow[]> {
   const conn = await connectDB();
   if (!conn) return [];
-  const q =
+  const base: FilterQuery<unknown> =
     scope === "all"
       ? {}
       : { filiereId: { $in: scope } };
+  const pc = opts?.periodeCalendrier;
+  const periodeFiltre = pc === "actif" || pc === "archive" ? pc : undefined;
+  const q: FilterQuery<unknown> = {
+    ...base,
+    ...(periodeFiltre ? horairePeriodeMongoMatch(periodeFiltre) : {}),
+  };
   const rows = await Horaire.find(q)
     .sort({ createdAt: -1 })
     .limit(80)
     .populate("filiereId", "nom code")
+    .populate("createdBy", "nom role")
     .lean();
-  return rows.map((h) => ({
-    _id: h._id.toString(),
-    fichier: h.fichier,
-    status: h.status,
-    dateDebut: new Date(h.dateDebut).toISOString(),
-    dateFin: new Date(h.dateFin).toISOString(),
-    filiereId:
-      h.filiereId && typeof h.filiereId === "object" && "_id" in h.filiereId
-        ? (h.filiereId as { _id: mongoose.Types.ObjectId })._id.toString()
-        : String(h.filiereId),
-    filiere:
-      h.filiereId && typeof h.filiereId === "object" && "nom" in h.filiereId
-        ? {
-            nom: (h.filiereId as { nom?: string }).nom ?? "",
-            code: (h.filiereId as { code?: string }).code ?? "",
-          }
-        : null,
-  }));
+  return rows.map((h) => {
+    const dateFin = new Date(h.dateFin).toISOString();
+    return {
+      _id: h._id.toString(),
+      fichier: h.fichier,
+      status: h.status,
+      dateDebut: new Date(h.dateDebut).toISOString(),
+      dateFin,
+      filiereId: refIdString(h.filiereId),
+      filiere:
+        h.filiereId && typeof h.filiereId === "object" && "nom" in h.filiereId
+          ? {
+              nom: (h.filiereId as { nom?: string }).nom ?? "",
+              code: (h.filiereId as { code?: string }).code ?? "",
+            }
+          : null,
+      auteur: authorFromPopulatedUser(h.createdBy),
+      periodeCalendrier: getHorairePeriodeCalendrier(dateFin),
+    };
+  });
 }
 
 export type DashboardPublicationRow = {
@@ -47,6 +87,7 @@ export type DashboardPublicationRow = {
   categorieId: string | null;
   images: string[];
   auteurId: string;
+  auteur: PublicAuthorInfo | null;
 };
 
 export async function listPublicationsDashboard(
@@ -63,6 +104,7 @@ export async function listPublicationsDashboard(
     .sort({ createdAt: -1 })
     .limit(80)
     .populate("filiereId", "nom code")
+    .populate("auteurId", "nom role")
     .lean();
 
   return rows.map((p) => {
@@ -91,7 +133,8 @@ export async function listPublicationsDashboard(
         : null,
       categorieId: p.categorieId ? p.categorieId.toString() : null,
       images: p.images ?? [],
-      auteurId: p.auteurId.toString(),
+      auteurId: refIdString(p.auteurId),
+      auteur: authorFromPopulatedUser(p.auteurId),
     };
   });
 }

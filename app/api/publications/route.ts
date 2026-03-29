@@ -9,6 +9,7 @@ import {
   canPublishScientifique,
   resolveDashboardScope,
 } from "@/lib/permissions";
+import { loadPublishingFiliereIdForSecretaire } from "@/lib/secretaire-filiere";
 import Publication from "@/models/Publication";
 import Filiere from "@/models/Filiere";
 import Categorie from "@/models/Categorie";
@@ -55,7 +56,14 @@ export async function POST(req: Request) {
   }
 
   let filiereId: mongoose.Types.ObjectId | null = null;
-  if (parsed.data.filiereId) {
+
+  if (session.user.role === "secretaire") {
+    const sec = await loadPublishingFiliereIdForSecretaire(session.user.id);
+    if (!sec.ok) {
+      return NextResponse.json({ error: sec.error }, { status: sec.status });
+    }
+    filiereId = sec.filiereId;
+  } else if (parsed.data.filiereId) {
     filiereId = new mongoose.Types.ObjectId(parsed.data.filiereId);
     const f = await Filiere.findById(filiereId).lean();
     if (!f) {

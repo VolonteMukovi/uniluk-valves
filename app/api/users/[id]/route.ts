@@ -7,6 +7,7 @@ import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import Filiere from "@/models/Filiere";
 import Domaine from "@/models/Domaine";
+import { assertSecretaireFiliereMatchesDomains } from "@/lib/secretaire-filiere";
 
 const patchSchema = z.object({
   nom: z.string().min(1).optional(),
@@ -97,6 +98,31 @@ export async function PATCH(req: Request, ctx: Ctx) {
       domainesIds.push(new mongoose.Types.ObjectId(did));
     }
     update.domainesIds = domainesIds;
+  }
+
+  const nextRole = (parsed.data.role ?? target.role) as "admin" | "secretaire" | "etudiant";
+  const nextFiliereId =
+    parsed.data.filiereId !== undefined
+      ? parsed.data.filiereId
+        ? new mongoose.Types.ObjectId(parsed.data.filiereId)
+        : null
+      : (target.filiereId as mongoose.Types.ObjectId | null);
+  const nextDomaines =
+    parsed.data.domainesIds !== undefined
+      ? (update.domainesIds as mongoose.Types.ObjectId[])
+      : ((target.domainesIds ?? []) as mongoose.Types.ObjectId[]);
+
+  if (nextRole === "secretaire") {
+    if (!nextFiliereId) {
+      return NextResponse.json(
+        { error: "Les secrétaires doivent avoir une filière de rattachement." },
+        { status: 400 }
+      );
+    }
+    const check = await assertSecretaireFiliereMatchesDomains(nextFiliereId, nextDomaines);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
+    }
   }
 
   if (Object.keys(update).length === 0) {

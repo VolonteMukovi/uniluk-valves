@@ -12,14 +12,18 @@ import { FileUploadControl } from "@/components/dashboard/file-upload-control";
 type FiliereOpt = { _id: string; nom: string; code: string };
 type CatOpt = { id: string; nom: string };
 
+export type AssignedFiliere = { id: string; nom: string; code: string };
+
 export function PublicationCreateForm({
   filieres,
   categories,
   allowedFiliereIds,
+  assignedFiliere,
 }: {
   filieres: FiliereOpt[];
   categories: CatOpt[];
   allowedFiliereIds: string[] | null;
+  assignedFiliere?: AssignedFiliere | null;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -37,7 +41,9 @@ export function PublicationCreateForm({
     setLoading(true);
     setError(null);
     const fd = new FormData(form);
-    const filiereRaw = String(fd.get("filiereId") ?? "").trim();
+    const filiereRaw = assignedFiliere
+      ? assignedFiliere.id
+      : String(fd.get("filiereId") ?? "").trim();
     const catRaw = String(fd.get("categorieId") ?? "").trim();
     const img = cover.trim();
     const body = {
@@ -79,21 +85,34 @@ export function PublicationCreateForm({
             <Label htmlFor="description">Résumé / contenu</Label>
             <Textarea id="description" name="description" rows={4} />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="filiereId">Filière (optionnel)</Label>
-            <select
-              id="filiereId"
-              name="filiereId"
-              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm"
-            >
-              <option value="">Général</option>
-              {options.map((f) => (
-                <option key={f._id} value={f._id}>
-                  {f.nom} ({f.code})
-                </option>
-              ))}
-            </select>
-          </div>
+          {assignedFiliere ? (
+            <div className="space-y-2">
+              <Label>Filière</Label>
+              <p className="rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 text-sm font-medium">
+                {assignedFiliere.nom}{" "}
+                <span className="text-muted-foreground">({assignedFiliere.code})</span>
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                  Publication rattachée à votre filière (définie par l’administration).
+                </span>
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Label htmlFor="filiereId">Filière (optionnel)</Label>
+              <select
+                id="filiereId"
+                name="filiereId"
+                className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm shadow-sm"
+              >
+                <option value="">Général</option>
+                {options.map((f) => (
+                  <option key={f._id} value={f._id}>
+                    {f.nom} ({f.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="categorieId">Catégorie</Label>
             <select

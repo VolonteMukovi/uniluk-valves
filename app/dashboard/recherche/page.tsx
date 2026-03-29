@@ -80,20 +80,20 @@ export default async function RecherchePage({
                       <Link
                         href={
                           r.type === "communication"
-                            ? "/dashboard/communications"
-                            : "/dashboard/publications"
+                            ? `/communications/${r.id}`
+                            : `/publications/${r.id}`
                         }
                         className="font-medium text-primary hover:underline"
                       >
-                        Ouvrir la section
+                        Voir la fiche publique
                       </Link>
                     ) : null}
                     {r.kind === "horaire" ? (
                       <Link
-                        href="/dashboard/horaires"
+                        href={`/horaires/${r.id}`}
                         className="font-medium text-primary hover:underline"
                       >
-                        Ouvrir les horaires
+                        Voir la fiche publique
                       </Link>
                     ) : null}
                     {r.kind === "user" ? (

@@ -29,9 +29,10 @@ export function HoraireCreateForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setError(null);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const body = {
       filiereId: String(fd.get("filiereId") ?? ""),
       fichier: fichier.trim() || String(fd.get("fichier") ?? "").trim(),
@@ -49,7 +50,7 @@ export function HoraireCreateForm({
       setError(j.error ?? "Impossible d’enregistrer.");
       return;
     }
-    e.currentTarget.reset();
+    form.reset();
     setFichier("");
     router.refresh();
   }

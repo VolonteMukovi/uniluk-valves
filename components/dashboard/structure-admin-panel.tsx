@@ -55,9 +55,10 @@ export function StructureAdminPanel({
 
   async function postDomaine(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setErr(null);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const res = await fetch("/api/domaines", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -72,8 +73,8 @@ export function StructureAdminPanel({
       setErr(j.error ?? "Erreur");
       return;
     }
+    form.reset();
     setDCreate(false);
-    e.currentTarget.reset();
     router.refresh();
   }
 
@@ -117,9 +118,10 @@ export function StructureAdminPanel({
 
   async function postFiliere(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setErr(null);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const res = await fetch("/api/filieres", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -136,8 +138,8 @@ export function StructureAdminPanel({
       setErr(j.error ?? "Erreur");
       return;
     }
+    form.reset();
     setFCreate(false);
-    e.currentTarget.reset();
     router.refresh();
   }
 

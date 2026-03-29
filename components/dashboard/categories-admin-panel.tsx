@@ -34,9 +34,10 @@ export function CategoriesAdminPanel({ categories }: { categories: CatRow[] }) {
 
   async function postCat(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setErr(null);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const res = await fetch("/api/categories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -51,8 +52,8 @@ export function CategoriesAdminPanel({ categories }: { categories: CatRow[] }) {
       setErr(j.error ?? "Erreur");
       return;
     }
+    form.reset();
     setCreateOpen(false);
-    e.currentTarget.reset();
     router.refresh();
   }
 

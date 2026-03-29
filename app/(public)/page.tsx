@@ -3,13 +3,25 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, GraduationCap, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { HomePreviewSections } from "@/components/home/home-preview-sections";
+import {
+  getPublicHoraires,
+  getPublicPublications,
+} from "@/lib/data/public";
 
 export const revalidate = 120;
 
 const HERO_IMAGE =
   "https://pbs.twimg.com/media/GzSHYdUXkAAAyh8.jpg";
 
-export default function HomePage() {
+const HOME_PREVIEW_LIMIT = 6;
+
+export default async function HomePage() {
+  const [horairesData, communicationsData, publicationsData] = await Promise.all([
+    getPublicHoraires({ page: 1, limit: HOME_PREVIEW_LIMIT }),
+    getPublicPublications({ page: 1, type: "communication", limit: HOME_PREVIEW_LIMIT }),
+    getPublicPublications({ page: 1, type: "scientifique", limit: HOME_PREVIEW_LIMIT }),
+  ]);
   return (
     <div>
       <section className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50 to-slate-50 pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pb-24">
@@ -102,6 +114,16 @@ export default function HomePage() {
           </Card>
         </div>
       </section>
+
+      <HomePreviewSections
+        horaires={horairesData.items}
+        horairesTotal={horairesData.total}
+        communications={communicationsData.items}
+        communicationsTotal={communicationsData.total}
+        publications={publicationsData.items}
+        publicationsTotal={publicationsData.total}
+        previewLimit={HOME_PREVIEW_LIMIT}
+      />
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
         <div className="rounded-3xl bg-white p-8 shadow-sm ring-1 ring-border/60 sm:p-10 lg:p-12">

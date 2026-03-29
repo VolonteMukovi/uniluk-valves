@@ -52,9 +52,10 @@ export function UsersAdminPanel({
 
   async function createUser(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setErr(null);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const domainesIds = domaines
       .filter((d) => fd.get(`dom_${d.id}`) === "on")
       .map((d) => d.id);
@@ -78,8 +79,8 @@ export function UsersAdminPanel({
       setErr(j.error ?? "Erreur");
       return;
     }
+    form.reset();
     setCreateOpen(false);
-    e.currentTarget.reset();
     router.refresh();
   }
 

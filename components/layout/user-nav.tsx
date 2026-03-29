@@ -39,7 +39,10 @@ export function UserNav() {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 sm:gap-2">
+      <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
+        <Link href="/inscription">S’inscrire</Link>
+      </Button>
       <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
         <Link href="/login">Connexion</Link>
       </Button>

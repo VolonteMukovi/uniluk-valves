@@ -29,9 +29,10 @@ export function CommunicationCreateForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setError(null);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const filiereRaw = String(fd.get("filiereId") ?? "").trim();
     const body = {
       titre: String(fd.get("titre") ?? "").trim(),
@@ -50,7 +51,7 @@ export function CommunicationCreateForm({
       setError(j.error ?? "Impossible d’enregistrer.");
       return;
     }
-    e.currentTarget.reset();
+    form.reset();
     router.refresh();
   }
 

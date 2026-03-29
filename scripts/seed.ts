@@ -17,11 +17,15 @@ import Filiere from "../models/Filiere";
 import Categorie from "../models/Categorie";
 
 async function main() {
-  if (!process.env.MONGODB_URI) {
-    console.error("Missing MONGODB_URI");
+  if (!process.env.MONGODB_URI?.trim()) {
+    console.error("Missing MONGODB_URI (définir dans .env.local ou .env)");
     process.exit(1);
   }
-  await connectDB();
+  const db = await connectDB();
+  if (!db) {
+    console.error("Connexion MongoDB impossible (MONGODB_URI vide ou refusé).");
+    process.exit(1);
+  }
 
   const d1 = await Domaine.findOneAndUpdate(
     { nom: "Sciences et Technologies" },

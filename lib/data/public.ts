@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/mongodb";
 import Horaire from "@/models/Horaire";
 import Publication from "@/models/Publication";
 import Filiere from "@/models/Filiere";
+import "@/models/Categorie";
 import type { FilterQuery } from "mongoose";
 
 const PAGE_SIZE = 12;
@@ -18,9 +19,12 @@ export async function getPublicHoraires(params: {
   page?: number;
   filiereCode?: string;
   q?: string;
+  /** Si défini, remplace la taille de page (max 50) — ex. aperçu accueil. */
+  limit?: number;
 }): Promise<{ items: HoraireListItem[]; total: number; page: number }> {
   const page = Math.max(1, params.page ?? 1);
-  const skip = (page - 1) * PAGE_SIZE;
+  const pageSize = Math.min(params.limit ?? PAGE_SIZE, 50);
+  const skip = (page - 1) * pageSize;
 
   const conn = await connectDB();
   if (!conn) {
@@ -47,7 +51,7 @@ export async function getPublicHoraires(params: {
     Horaire.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(PAGE_SIZE)
+      .limit(pageSize)
       .populate("filiereId", "nom code")
       .lean(),
     Horaire.countDocuments(query),
@@ -84,9 +88,11 @@ export async function getPublicPublications(params: {
   page?: number;
   type?: "communication" | "scientifique" | "all";
   q?: string;
+  limit?: number;
 }): Promise<{ items: PublicationListItem[]; total: number; page: number }> {
   const page = Math.max(1, params.page ?? 1);
-  const skip = (page - 1) * PAGE_SIZE;
+  const pageSize = Math.min(params.limit ?? PAGE_SIZE, 50);
+  const skip = (page - 1) * pageSize;
 
   const conn = await connectDB();
   if (!conn) {
@@ -106,7 +112,7 @@ export async function getPublicPublications(params: {
   const find = Publication.find(query)
     .sort({ createdAt: -1 })
     .skip(skip)
-    .limit(PAGE_SIZE)
+    .limit(pageSize)
     .populate("filiereId", "nom code")
     .populate("categorieId", "nom")
     .lean();

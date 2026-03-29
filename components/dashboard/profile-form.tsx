@@ -25,10 +25,11 @@ export function ProfileForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setError(null);
     setOk(false);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const body: Record<string, string> = {
       nom: String(fd.get("nom") ?? "").trim(),
       email: String(fd.get("email") ?? "").trim(),
@@ -51,8 +52,8 @@ export function ProfileForm({
       return;
     }
     setOk(true);
-    (e.currentTarget.querySelector('[name="password"]') as HTMLInputElement).value = "";
-    (e.currentTarget.querySelector('[name="currentPassword"]') as HTMLInputElement).value = "";
+    (form.querySelector('[name="password"]') as HTMLInputElement).value = "";
+    (form.querySelector('[name="currentPassword"]') as HTMLInputElement).value = "";
     router.refresh();
     if (body.email && body.email !== initialEmail) {
       await signOut({ callbackUrl: "/login" });

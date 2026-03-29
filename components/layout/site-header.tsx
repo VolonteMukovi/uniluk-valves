@@ -1,13 +1,7 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { UserNav } from "@/components/layout/user-nav";
-
-const links = [
-  { href: "/", label: "Accueil" },
-  { href: "/horaires", label: "Horaires" },
-  { href: "/communications", label: "Communications" },
-  { href: "/publications", label: "Publications" },
-];
+import { PublicNavDesktop, PublicNavMobile } from "@/components/layout/public-nav";
 
 export function SiteHeader() {
   return (
@@ -29,33 +23,13 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <nav className="hidden items-center gap-1 lg:flex">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <PublicNavDesktop />
 
         <div className="flex items-center gap-2 sm:gap-3">
           <UserNav />
         </div>
       </div>
-      <nav className="flex flex-wrap justify-center gap-1 border-t border-border/40 px-2 py-2 lg:hidden">
-        {links.map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"
-          >
-            {l.label}
-          </Link>
-        ))}
-      </nav>
+      <PublicNavMobile />
     </header>
   );
 }

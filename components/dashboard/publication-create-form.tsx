@@ -33,9 +33,10 @@ export function PublicationCreateForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setError(null);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const filiereRaw = String(fd.get("filiereId") ?? "").trim();
     const catRaw = String(fd.get("categorieId") ?? "").trim();
     const img = cover.trim();
@@ -58,7 +59,7 @@ export function PublicationCreateForm({
       setError(j.error ?? "Impossible d’enregistrer.");
       return;
     }
-    e.currentTarget.reset();
+    form.reset();
     setCover("");
     router.refresh();
   }

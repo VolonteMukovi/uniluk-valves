@@ -34,11 +34,21 @@ export default async function LoginPage() {
         <div className="w-full max-w-md rounded-3xl border border-border/60 bg-white p-8 shadow-lg">
           <h1 className="text-2xl font-bold tracking-tight">Connexion</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Email institutionnel et mot de passe. Comptes gérés par l’administration.
+            Email et mot de passe. Les étudiants peuvent{" "}
+            <Link href="/inscription" className="font-medium text-primary hover:underline">
+              créer un compte
+            </Link>
+            ; les comptes staff sont gérés par l’administration.
           </p>
           <div className="mt-8">
             <LoginForm />
           </div>
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Pas encore de compte étudiant ?{" "}
+            <Link href="/inscription" className="font-semibold text-primary hover:underline">
+              S’inscrire
+            </Link>
+          </p>
         </div>
       </div>
     </div>
